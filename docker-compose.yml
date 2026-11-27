@@ -1,0 +1,14 @@
+services:
+  vptrack:
+    build: .
+    image: vptrack:latest
+    container_name: vptrack
+    restart: unless-stopped
+    # host networking: UDP multicast/broadcast output and the status page just work
+    network_mode: host
+    # camera access: libcamera needs the media/video/dma-heap devices and udev
+    privileged: true
+    volumes:
+      - /run/udev:/run/udev:ro
+      - ./data:/data
+    command: ["run", "--config", "/data/config.yaml"]

@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vptrack"
+version = "0.2.0"
+description = "Open-source inside-out optical camera tracking for virtual production (Raspberry Pi 5 + ceiling AprilTags)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.10",
+    "pyyaml>=6",
+    # On the Pi the Docker image installs opencv-python-headless itself (pinned, --no-deps)
+    # so it can't fight the system numpy that Picamera2 is built against.
+    "opencv-python-headless>=4.8",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[project.scripts]
+vptrack = "vptrack.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["vptrack*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

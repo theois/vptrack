@@ -1,0 +1,74 @@
+# vptrack configuration. Copy to data/config.yaml and edit.
+# Paths are relative to this file. Units: mm and degrees unless stated.
+
+camera:
+  source: picamera2        # or a video file / image folder, for testing on a desktop
+  width: 1456              # Raspberry Pi Global Shutter Camera native resolution
+  height: 1088
+  fps: 30
+  exposure_us: 2000        # keep short to avoid motion blur; raise gain before exposure
+  analogue_gain: 4.0
+
+intrinsics: intrinsics.yaml   # from `vptrack calibrate`, or see intrinsics.blender.example.yaml
+map: map.json                 # from `vptrack build-map`
+
+tags:
+  dictionary: DICT_APRILTAG_36h11
+  corner_refinement: apriltag   # unbiased edge fitting; "subpix" shrinks tags ~0.2 px and scales maps ~0.4%
+
+tracking:
+  min_tags: 1              # 2+ is more robust; 1 keeps tracking alive in sparse corners
+  max_rms_px: 1.5          # frames worse than this are dropped rather than sent
+  outlier_px: 3.0          # a tag disagreeing by more than this is treated as moved/misread
+
+smoothing:
+  enabled: true
+  min_cutoff_hz: 1.0       # lower = smoother when slow, more lag
+  beta_pos: 20.0           # higher = less lag when moving fast
+  beta_rot: 40.0
+  stationary_averaging: true   # locked-off shots get progressively more precise
+  stationary_window: 15
+  stationary_pos_mm: 1.5
+  stationary_rot_deg: 0.03
+  stationary_max_frames: 600
+
+# Where the cine camera is relative to the puck (Phase 1: measured by hand).
+mount:
+  # Puck axes: +x image right, +y image down, +z out through the puck lens.
+  # Default: puck on top of the camera looking at the ceiling, top edge of its
+  # image (shown on the status page) towards the cine lens.
+  cine_forward_in_puck: "-y"
+  cine_up_in_puck: "+z"
+  # Cine lens entrance pupil relative to the puck lens, along the CINE camera's axes.
+  offset_mm: {right: 0.0, up: -95.0, forward: 120.0}
+  # Small corrections if the puck isn't mounted perfectly square.
+  trim_deg: {pan: 0.0, tilt: 0.0, roll: 0.0}
+
+outputs:
+  # Unreal: Live Link > Source > OpenTrackIO. Same stage axes as vptrack (Z up, +Y forward).
+  opentrackio:
+    enabled: true
+    host: 239.135.1.1      # multicast; or the Unreal workstation's IP
+    port: 55555
+    source_number: 1
+  # Older Unreal / other engines: Live Link > Source > LiveLinkFreeD Source
+  freed:
+    enabled: false
+    host: 192.168.1.50
+    port: 40000
+    camera_id: 1
+    invert_pan: false      # FreeD conventions vary by receiver: verify once and flip here
+    invert_tilt: false
+    invert_roll: false
+    swap_xy: false
+    invert_x: false
+    invert_y: false
+  # Blender: install blender/vptrack_receiver.py
+  osc:
+    enabled: false
+    host: 192.168.1.50
+    port: 9000
+
+web:
+  enabled: true
+  port: 8080               # status page: http://<puck-ip>:8080

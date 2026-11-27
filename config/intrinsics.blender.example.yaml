@@ -1,0 +1,13 @@
+# Phase 1 alternative to `vptrack calibrate`: lens values solved in Blender's
+# Movie Clip Editor (Track > Camera > Lens, Distortion Model: Polynomial).
+# Record the clip with the puck itself at the same resolution vptrack uses.
+from_blender:
+  width: 1456              # clip resolution
+  height: 1088
+  focal_mm: 2.8            # Blender "Focal Length"
+  sensor_width_mm: 5.02    # IMX296: 1456 px x 3.45 um
+  k1: -0.25
+  k2: 0.06
+  k3: 0.0
+  # cx: 728.0              # optical centre in pixels, if Blender solved it (default: image centre)
+  # cy: 544.0
